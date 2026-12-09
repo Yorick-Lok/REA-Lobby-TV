@@ -41,71 +41,89 @@ default OS login:
 
 ## Installation
 1. Create the root directory and clone the project:
+    ```bash
+    sudo mkdir -p /rea
+    cd /rea
+    sudo git clone https://github.com/Yorick-Lok/REA-Lobby-TV.git
+    ```
+2. Setup Update script and permissions
+    ```bash
+    cd /rea/REA-Lobby-TV
+    sudo chmod +x update.sh
 
-```bash
-sudo mkdir -p /rea
-cd /rea
-sudo git clone https://github.com/Yorick-Lok/REA-Lobby-TV.git
-```
-3. Setup Update script
-```bash
-sudo chmod +x update.sh
-```
+    #setup permissions for 'static' folder
+    sudo chown -R pi:pi /rea/REA-Lobby-TV/static
+    ```
 
 3. Setup Flask / Socket.IO & FFmpeg
-```bash
-sudo apt-get install python3-venv python3-full ffmpeg
-python3 -m venv .venv
+    ```bash
+    sudo apt-get install python3-venv python3-full ffmpeg
+    sudo python3 -m venv .venv
 
-.venv/bin/pip install \
-    "Flask==2.2.5" \
-    "Werkzeug==2.2.3" \
-    "Flask-SocketIO==5.3.2" \
-    "python-socketio==5.7.2" \
-    "python-engineio==4.3.4" \
-    "simple-websocket==1.1.0"
+    sudo .venv/bin/pip install \
+        "Flask==2.2.5" \
+        "Werkzeug==2.2.3" \
+        "Flask-SocketIO==5.3.2" \
+        "python-socketio==5.7.2" \
+        "python-engineio==4.3.4" \
+        "simple-websocket==1.1.0"
 
-# verify versions:
-.venv/bin/pip list | grep -Ei 'flask|werkzeug|socketio|engineio|websocket'
-```
+    # verify versions:
+    .venv/bin/pip list | grep -Ei 'flask|werkzeug|socketio|engineio|websocket'
 
-2. Setup as a service
-```bash
-sudo nano /etc/systemd/system/reatv.service
-# then paste and save:
+    # verify ffmpeg
+    ffmpeg -v
+    ```
 
-[Service]
-User=pi
-WorkingDirectory=/rea/REA-Lobby-TV
-#ExecStart=/usr/bin/python3 /rea/REA-Lobby-TV/main.py
-ExecStart=/rea/REA-Lobby-TV/.venv/bin/python /rea/REA-Lobby-TV/main.py
-Restart=always
-RestartSec=5
-StandardOutput=syslog
-StandardError=syslog
-SyslogIdentifier=reatv
+4. Setup locales
+    ```bash
+    sudo apt update
+    sudo apt install -y locales
+    sudo dpkg-reconfigure locales
 
-[Install]
-WantedBy=multi-user.target
-```
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable reatv
-sudo systemctl start reatv
+    # Select and install install NL_nl
+    ```
 
-# check status:
-systemctl status reatv
+5. Setup as a service
+    ```bash
+    sudo nano /etc/systemd/system/reatv.service
+    # then paste and save:
 
-# check live output:
-journalctl -u reatv -f
+    [Service]
+    User=pi
+    WorkingDirectory=/rea/REA-Lobby-TV
+    #ExecStart=/usr/bin/python3 /rea/REA-Lobby-TV/main.py
+    ExecStart=/rea/REA-Lobby-TV/.venv/bin/python /rea/REA-Lobby-TV/main.py
+    Restart=always
+    RestartSec=5
+    StandardOutput=syslog
+    StandardError=syslog
+    SyslogIdentifier=reatv
 
-# restart service
-sudo systemctl restart reatv
+    [Install]
+    WantedBy=multi-user.target
+    ```
+    ```bash
+    sudo systemctl daemon-reload
+    sudo systemctl enable reatv
+    sudo systemctl start reatv
 
-# update from main
-cd /rea/REA-Lobby-TV
-sudo ./update.sh
-```
+    # check status:
+    systemctl status reatv
+
+    # service should be up and accessable.
+    # open a browser and navigate to:
+    # http:<ip-address>:5000
+    # or
+    # http:<ip-address>:5000/admin
+
+    # on failed starts, check the live output for errors:
+    journalctl -u reatv -f
+
+    # restart service
+    sudo systemctl restart reatv
+    ```
+
 
 ## Authentication
 The default login is:
@@ -137,14 +155,14 @@ There is a update script that will:
 - Start Flask. 
 - Then wait 10 seconds before restarting the fullscreen browser.
 
-```bash
-# run the following commands to execute this script
-cd /rea/REA-Lobby-TV
-sudo ./update.sh
+    ```bash
+    # run the following commands to execute this script
+    cd /rea/REA-Lobby-TV
+    sudo ./update.sh
 
-# if updating fails due to local cahnges. run this to reset any local changes
-sudo git reset --hard HEAD
-```
+    # if updating fails due to local cahnges. run this to reset any local changes
+    sudo git reset --hard HEAD
+    ```
 
 
 ## Development
